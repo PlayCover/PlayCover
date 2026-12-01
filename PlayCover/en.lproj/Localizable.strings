@@ -170,6 +170,10 @@
 
 "settings.tab.graphics" = "Graphics";
 "settings.picker.iosDevice" = "iOS device:";
+"settings.picker.iosDevice.preset" = "Preset";
+"settings.picker.iosDevice.custom" = "Custom";
+"settings.picker.iosDevice.help" = "The model identifier to use for this app, e.g. iPad17,4";
+"settings.picker.iosDevice.invalid" = "Invalid identifier";
 "settings.picker.adaptiveRes" = "Resolution:";
 "settings.picker.adaptiveRes.help" ="Changes the app's window resolution";
 "settings.picker.adaptiveRes.0" = "App Default";
