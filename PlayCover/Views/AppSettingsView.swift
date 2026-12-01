@@ -187,6 +187,86 @@ struct KeymappingView: View {
     }
 }
 
+struct IOSDeviceView: View {
+    @Binding var model: String
+    @State private var useCustom = false
+    @State private var customModel = ""
+
+    static let iPadPresets = [
+        ("iPad Pro (12.9-inch) (1st gen) | A9X | 4GB", "iPad6,7"),
+        ("iPad Pro (12.9-inch) (3rd gen) | A12X | 4GB", "iPad8,6"),
+        ("iPad Pro (12.9-inch) (5th gen) | M1 | 8GB", "iPad13,8"),
+        ("iPad Pro (12.9-inch) (6th gen) | M2 | 8GB", "iPad14,5"),
+        ("iPad Pro (13-inch) (7th gen) | M4 | 8GB", "iPad16,6"),
+        ("iPad Pro (13-inch) (8th gen) | M5 | 12GB", "iPad17,4")
+    ]
+    static let iPhonePresets = [
+        ("iPhone 14 Pro Max | A16 | 6GB", "iPhone15,3"),
+        ("iPhone 15 Pro Max | A17 Pro | 8GB", "iPhone16,2"),
+        ("iPhone 16 Pro Max | A18 Pro | 8GB", "iPhone17,2"),
+        ("iPhone 17 Pro Max | A19 Pro | 12GB", "iPhone18,2"),
+        ("iPhone 18 Pro Max | A20 Pro | 12GB", "iPhone19,2")
+    ]
+    static let defaultModel = "iPad13,8"
+
+    static func isPreset(_ model: String) -> Bool {
+        (iPadPresets + iPhonePresets).contains { $0.1 == model }
+    }
+
+    // eg. iPad16,6 or iPhone18,2
+    static func isValid(_ model: String) -> Bool {
+        model.range(of: #"^(iPad|iPhone)[0-9]+,[0-9]+$"#, options: .regularExpression) != nil
+    }
+
+    var body: some View {
+        HStack(alignment: .top) {
+            Text("settings.picker.iosDevice")
+            Spacer()
+            VStack(alignment: .leading) {
+                Picker("", selection: $useCustom) {
+                    Text("settings.picker.iosDevice.preset").tag(false)
+                    Text("settings.picker.iosDevice.custom").tag(true)
+                }
+                .pickerStyle(.radioGroup)
+                .horizontalRadioGroupLayout()
+                if useCustom {
+                    TextField("iPad17,4", text: $customModel)
+                        .help("settings.picker.iosDevice.help")
+                    if !IOSDeviceView.isValid(customModel) {
+                        let icon = Image(systemName: "exclamationmark.triangle")
+                        let warning = NSLocalizedString("settings.picker.iosDevice.invalid", comment: "")
+                        Text("\(icon) \(warning)")
+                            .font(.caption)
+                    }
+                } else {
+                    Picker("", selection: $model) {
+                        ForEach(IOSDeviceView.iPadPresets, id: \.1) { Text($0.0).tag($0.1) }
+                        Divider()
+                        ForEach(IOSDeviceView.iPhonePresets, id: \.1) { Text($0.0).tag($0.1) }
+                    }
+                }
+            }
+            .frame(width: 250)
+        }
+        .onAppear {
+            useCustom = !IOSDeviceView.isPreset(model)
+            customModel = model
+        }
+        .onChange(of: useCustom) { custom in
+            if custom {
+                customModel = model
+            } else if !IOSDeviceView.isPreset(model) {
+                model = IOSDeviceView.defaultModel
+            }
+        }
+        .onChange(of: customModel) { text in
+            if useCustom && IOSDeviceView.isValid(text) {
+                model = text
+            }
+        }
+    }
+}
+
 // swiftlint:disable:next type_body_length
 struct GraphicsView: View {
     @Binding var settings: AppSettings
@@ -217,23 +297,7 @@ struct GraphicsView: View {
     var body: some View {
         ScrollView {
             VStack {
-                HStack {
-                    Text("settings.picker.iosDevice")
-                    Spacer()
-                    Picker("", selection: $settings.settings.iosDeviceModel) {
-                        Text("iPad Pro (12.9-inch) (1st gen) | A9X | 4GB").tag("iPad6,7")
-                        Text("iPad Pro (12.9-inch) (3rd gen) | A12X | 4GB").tag("iPad8,6")
-                        Text("iPad Pro (12.9-inch) (5th gen) | M1 | 8GB").tag("iPad13,8")
-                        Text("iPad Pro (12.9-inch) (6th gen) | M2 | 8GB").tag("iPad14,5")
-                        Text("iPad Pro (13-inch) (7th gen) | M4 | 8GB").tag("iPad16,6")
-                        Divider()
-                        Text("iPhone 13 Pro Max | A15 | 6GB").tag("iPhone14,3")
-                        Text("iPhone 14 Pro Max | A16 | 6GB").tag("iPhone15,3")
-                        Text("iPhone 15 Pro Max | A17 Pro | 8GB").tag("iPhone16,2")
-                        Text("iPhone 16 Pro Max | A18 Pro | 8GB").tag("iPhone17,2")
-                    }
-                    .frame(width: 250)
-                }
+                IOSDeviceView(model: $settings.settings.iosDeviceModel)
                 HStack {
                     if showResolutionWarning {
                         Spacer()
