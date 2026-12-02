@@ -13,12 +13,6 @@ class AppsVM: ObservableObject {
 
     private init() {
         try? AppsVM.ensureBaseDirectoriesExist()
-        // CLI commands install PlayTools explicitly when they need it; doing it
-        // from the singleton initializer made read-only commands mutate the
-        // system framework and race with process exit.
-        if !CLIContext.isCLI {
-            PlayTools.installOnSystemInBackground()
-        }
         fetchApps()
     }
 

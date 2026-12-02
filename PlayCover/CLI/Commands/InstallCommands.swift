@@ -28,13 +28,18 @@ struct InstallCommand: ParsableCommand {
         if playTools && noPlayTools {
             throw ValidationError("Use either --play-tools or --no-play-tools, not both.")
         }
-        CLIContext.playToolsOverride = playTools ? true : (noPlayTools ? false : nil)
+        var options = InstallOptions()
+        // Never leave this nil in CLI mode: nil would fall through to the GUI
+        // alert path. Without flags, use the stored preference like before.
+        options.installPlayTools = playTools
+            ? true
+            : (noPlayTools ? false : InstallPreferences.shared.alwaysInstallPlayTools)
 
         if let category = category {
             guard let parsed = CLICommandUtils.parseCategory(category) else {
                 throw ValidationError("Unknown category: \(category)")
             }
-            CLIContext.appCategoryOverride = parsed
+            options.applicationType = parsed
         }
 
         let url = URL(fileURLWithPath: (ipaPath as NSString).expandingTildeInPath)
@@ -51,7 +56,7 @@ struct InstallCommand: ParsableCommand {
 
         var resultURL: URL?
         CLIContext.waitForCompletion { done in
-            Installer.install(ipaUrl: url, export: false) { finalURL in
+            Installer.install(ipaUrl: url, export: false, options: options) { finalURL in
                 resultURL = finalURL
                 done()
             }
@@ -117,8 +122,9 @@ struct ExportCommand: ParsableCommand {
         }
 
         var resultURL: URL?
+        let options = InstallOptions(installPlayTools: InstallPreferences.shared.alwaysInstallPlayTools)
         CLIContext.waitForCompletion { done in
-            Installer.install(ipaUrl: url, export: true) { finalURL in
+            Installer.install(ipaUrl: url, export: true, options: options) { finalURL in
                 resultURL = finalURL
                 done()
             }

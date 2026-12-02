@@ -7,7 +7,30 @@
 
 import Foundation
 
+struct InstallOptions {
+    /// Overrides the stored default category when set.
+    var applicationType: LSApplicationCategoryType?
+    /// Skips the interactive prompt when set; nil keeps the GUI behavior.
+    var installPlayTools: Bool?
+
+    init(applicationType: LSApplicationCategoryType? = nil, installPlayTools: Bool? = nil) {
+        self.applicationType = applicationType
+        self.installPlayTools = installPlayTools
+    }
+}
+
 class Installer {
+
+    /// Resolves the effective PlayTools preference: explicit CLI options win,
+    /// otherwise the GUI prompt behavior applies.
+    private static func shouldInstallPlayTools(export: Bool, options: InstallOptions) -> Bool {
+        if let override = options.installPlayTools {
+            return override
+        }
+        let wantsPopup = (ModifierKeyObserver.shared.isOptionKeyPressed
+                          || InstallPreferences.shared.showInstallPopup) && !export
+        return wantsPopup ? installPlayToolsPopup() : InstallPreferences.shared.alwaysInstallPlayTools
+    }
 
     static func installPlayToolsPopup() -> Bool {
         let alert = NSAlert()
@@ -45,20 +68,10 @@ class Installer {
     }
 
     // swiftlint:disable:next function_body_length
-    static func install(ipaUrl: URL, export: Bool, returnCompletion: @escaping (URL?) -> Void) {
-        // If (the option key is held or the install playtools popup settings is true) and its not an export,
-        //    then show the installer dialog
-        let installPlayTools: Bool
-        let applicationType = CLIContext.appCategoryOverride ?? InstallPreferences.shared.defaultAppType
-
-        if CLIContext.isCLI {
-            installPlayTools = CLIContext.playToolsOverride ?? InstallPreferences.shared.alwaysInstallPlayTools
-        } else if (ModifierKeyObserver.shared.isOptionKeyPressed
-                || InstallPreferences.shared.showInstallPopup) && !export {
-            installPlayTools = installPlayToolsPopup()
-        } else {
-            installPlayTools = InstallPreferences.shared.alwaysInstallPlayTools
-        }
+    static func install(ipaUrl: URL, export: Bool, options: InstallOptions = InstallOptions(),
+                        returnCompletion: @escaping (URL?) -> Void) {
+        let installPlayTools = shouldInstallPlayTools(export: export, options: options)
+        let applicationType = options.applicationType ?? InstallPreferences.shared.defaultAppType
 
         InstallVM.shared.next(.begin, 0.0, 0.0)
 

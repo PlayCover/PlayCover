@@ -8,8 +8,12 @@ import Foundation
 /// Process-wide state for headless CLI mode.
 enum CLIContext {
     static var isCLI = false
-    static var playToolsOverride: Bool?
-    static var appCategoryOverride: LSApplicationCategoryType?
+
+    /// Emits a status line in CLI mode; a no-op in the GUI.
+    static func report(_ message: String) {
+        guard isCLI else { return }
+        CLIOut.line(message)
+    }
 
     /// Runs `body`, then spins the main run loop (draining main-queue /
     /// MainActor work used throughout the GUI code paths) until `body`
