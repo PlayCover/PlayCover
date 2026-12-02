@@ -43,6 +43,12 @@ struct InstallCommand: ParsableCommand {
             CLIOut.exit(.badArguments)
         }
 
+        // CLI mode no longer installs PlayTools from AppsVM's initializer, so
+        // make sure the framework is on disk before the IPA references it.
+        if !noPlayTools {
+            installPlayToolsOrExit()
+        }
+
         var resultURL: URL?
         CLIContext.waitForCompletion { done in
             Installer.install(ipaUrl: url, export: false) { finalURL in
@@ -55,9 +61,39 @@ struct InstallCommand: ParsableCommand {
         guard let resultURL = resultURL else {
             CLIOut.exit(.generalError)
         }
+
+        verifyPlayToolsInjection(in: resultURL)
+
         AppsVM.shared.fetchApps()
         CLIOut.line("Installed: \(resultURL.path)")
         CLIOut.exit(.success)
+    }
+
+    private func installPlayToolsOrExit() {
+        do {
+            try PlayTools.installOnSystem()
+        } catch {
+            CLIOut.error(error.localizedDescription)
+            CLIOut.exit(.generalError)
+        }
+        if (try? PlayTools.isInstalled()) != true {
+            CLIOut.error("PlayTools is not installed; aborting install")
+            CLIOut.exit(.generalError)
+        }
+    }
+
+    /// The injection callback reports failures asynchronously; verify the load
+    /// command is present before claiming success.
+    private func verifyPlayToolsInjection(in appURL: URL) {
+        guard !noPlayTools else { return }
+        let infoURL = appURL.appendingPathComponent("Info").appendingPathExtension("plist")
+        let info = AppInfo(contentsOf: infoURL)
+        let executable = try? PlayTools.installedInExec(
+            atURL: appURL.appendingPathComponent(info.executableName))
+        if executable == false {
+            CLIOut.error("PlayTools was not injected into \(appURL.lastPathComponent)")
+            CLIOut.exit(.generalError)
+        }
     }
 }
 

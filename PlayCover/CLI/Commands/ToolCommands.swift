@@ -19,28 +19,17 @@ struct PlayToolsInstallCommand: ParsableCommand {
 
     func run() throws {
         CLIOut.line("Installing PlayTools...")
-        PlayTools.installOnSystem()
-
-        var installed = false
-        CLIContext.waitForCompletion { done in
-            Task {
-                for _ in 0..<600 {
-                    if (try? PlayTools.isInstalled()) == true {
-                        installed = true
-                        done()
-                        return
-                    }
-                    try? await Task.sleep(nanoseconds: 100_000_000)
-                }
-                done()
-            }
+        do {
+            try PlayTools.installOnSystem()
+        } catch {
+            CLIOut.error(error.localizedDescription)
         }
 
-        if installed {
+        if (try? PlayTools.isInstalled()) == true {
             CLIOut.line("PlayTools installed")
             CLIOut.exit(.success)
         } else {
-            CLIOut.error("Timed out waiting for PlayTools installation")
+            CLIOut.error("PlayTools installation failed")
             CLIOut.exit(.generalError)
         }
     }
@@ -86,7 +75,9 @@ struct DylibAddCommand: ParsableCommand {
             CLIOut.exit(.badArguments)
         }
         do {
-            try PlayTools.addUserDylib(at: url, bundleIdentifier: app.info.bundleIdentifier, appExecutable: app.executable)
+            try PlayTools.addUserDylib(at: url,
+                                       bundleIdentifier: app.info.bundleIdentifier,
+                                       appExecutable: app.executable)
             CLIOut.line("Added dylib \(url.lastPathComponent)")
             CLIOut.exit(.success)
         } catch {
@@ -108,7 +99,9 @@ struct DylibRemoveCommand: ParsableCommand {
     func run() throws {
         let app = CLIAppResolver.require(bundleId)
         do {
-            try PlayTools.removeUserDylib(named: name, bundleIdentifier: app.info.bundleIdentifier, appExecutable: app.executable)
+            try PlayTools.removeUserDylib(named: name,
+                                          bundleIdentifier: app.info.bundleIdentifier,
+                                          appExecutable: app.executable)
             CLIOut.line("Removed dylib \(name)")
             CLIOut.exit(.success)
         } catch {

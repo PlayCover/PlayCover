@@ -76,6 +76,20 @@ struct LaunchCommand: ParsableCommand {
         if lldb || lldbTerminal { app.settings.openWithLLDB = true }
         if lldbTerminal { app.settings.openLLDBWithTerminal = true }
 
+        // CLI mode no longer installs PlayTools from AppsVM's initializer.
+        if (try? PlayTools.isInstalled()) != true {
+            do {
+                try PlayTools.installOnSystem()
+            } catch {
+                CLIOut.error(error.localizedDescription)
+                CLIOut.exit(.generalError)
+            }
+            if (try? PlayTools.isInstalled()) != true {
+                CLIOut.error("PlayTools is not installed; aborting launch")
+                CLIOut.exit(.generalError)
+            }
+        }
+
         CLIContext.waitForCompletion { done in
             Task {
                 await app.launch()
