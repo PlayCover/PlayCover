@@ -112,26 +112,31 @@ class Uninstaller {
         var uninstallNum = 0
 
         if UninstallPreferences.shared.clearAppData {
+            CLIContext.report("Clearing app data...")
             await app.clearAllCache()
             uninstallNum += 1
         }
 
         if UninstallPreferences.shared.removeAppKeymap {
+            CLIContext.report("Removing keymaps...")
             FileManager.default.delete(at: app.keymapping.baseKeymapURL)
             uninstallNum += 1
         }
 
         if UninstallPreferences.shared.removeAppSettings {
+            CLIContext.report("Removing app settings...")
             FileManager.default.delete(at: app.settings.settingsUrl)
             uninstallNum += 1
         }
 
         if UninstallPreferences.shared.removeAppEntitlements {
+            CLIContext.report("Removing entitlements...")
             FileManager.default.delete(at: app.entitlements)
             uninstallNum += 1
         }
 
         if UninstallPreferences.shared.removePlayChain {
+            CLIContext.report("Removing PlayChain data...")
             let url = KeyCover.playChainPath.appendingPathComponent(app.info.bundleIdentifier)
             FileManager.default.delete(at: url)
 
@@ -141,6 +146,7 @@ class Uninstaller {
             uninstallNum += 1
         }
 
+        CLIContext.report("Removing app bundle...")
         app.removeAlias()
         app.deleteApp()
 

@@ -15,6 +15,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // GUI startup owns the implicit PlayTools install; CLI commands call the
+        // same API explicitly when they need it.
+        PlayTools.installOnSystemInBackground()
         UpdateScheme.checkForUpdate()
 
         UserDefaults.standard.register(
@@ -70,7 +73,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
-@main
 struct PlayCoverApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @StateObject var updaterViewModel = UpdaterViewModel()
