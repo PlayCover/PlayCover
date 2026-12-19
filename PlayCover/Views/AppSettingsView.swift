@@ -162,6 +162,12 @@ struct KeymappingView: View {
                         .help("settings.toggle.autoKM.help")
                 }
                 HStack {
+                    Toggle("settings.toggle.blockConflictingKeyPresses",
+                           isOn: $settings.settings.blockConflictingKeyPresses)
+                        .help("settings.toggle.blockConflictingKeyPresses.help")
+                    Spacer()
+                }
+                HStack {
                     Toggle("settings.toggle.enableScrollWheel", isOn: $settings.settings.enableScrollWheel)
                         .help("settings.toggle.enableScrollWheel.help")
                     Spacer()

@@ -160,6 +160,8 @@
 "settings.tab.km" = "Keymapping";
 "settings.toggle.km" = "Keymapping";
 "settings.toggle.km.help" = "Add keyboard support to touch-only games. Use Command + K to open editor menu.";
+"settings.toggle.blockConflictingKeyPresses" = "Block Conflicting Key Presses";
+"settings.toggle.blockConflictingKeyPresses.help" = "Prevents the app from reading a keypress if the current keymap also has that key mapped. This respects modifier keys.";
 "settings.slider.mouseSensitivity" = "Mouse sensitivity: %.f";
 "settings.toggle.autoKM" = "Smart Keymap";
 "settings.toggle.autoKM.help" = "Automatically disable keymapping when text input is sensed";

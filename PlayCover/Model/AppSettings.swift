@@ -41,6 +41,7 @@ struct AppSettingsData: Codable {
     var injectIntrospection = false
     var rootWorkDir = true
     var noKMOnInput = true
+    var blockConflictingKeyPresses = false
     var enableScrollWheel = true
     var hideTitleBar = false
     var floatingWindow = false
@@ -82,6 +83,7 @@ struct AppSettingsData: Codable {
         injectIntrospection = try container.decodeIfPresent(Bool.self, forKey: .injectIntrospection) ?? false
         rootWorkDir = try container.decodeIfPresent(Bool.self, forKey: .rootWorkDir) ?? true
         noKMOnInput = try container.decodeIfPresent(Bool.self, forKey: .noKMOnInput) ?? true
+        blockConflictingKeyPresses = try container.decodeIfPresent(Bool.self, forKey: .blockConflictingKeyPresses) ?? false
         enableScrollWheel = try container.decodeIfPresent(Bool.self, forKey: .enableScrollWheel) ?? true
         hideTitleBar = try container.decodeIfPresent(Bool.self, forKey: .hideTitleBar) ?? false
         floatingWindow = try container.decodeIfPresent(Bool.self, forKey: .floatingWindow) ?? false
