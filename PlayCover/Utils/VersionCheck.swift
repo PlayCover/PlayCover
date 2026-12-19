@@ -41,11 +41,20 @@ class VersionCheck {
         }
     }
 
+    static func compareVersions(_ lhs: String, _ rhs: String) -> ComparisonResult {
+        // Some IPA sources append a build number to the release version, e.g. 154.8(6).
+        func releaseVersion(_ version: String) -> String {
+            version.replacingOccurrences(of: #"\s*\(\d+(?:\.\d+)*\)\s*$"#, with: "", options: .regularExpression)
+        }
+
+        return releaseVersion(lhs).compare(releaseVersion(rhs), options: .numeric)
+    }
+
     func checkNewVersion(myApp: PlayApp) async -> Bool {
         await StoreVM.shared.awaitResolveSources()
         let storeApp = StoreVM.shared.sourcesApps
         if let app = storeApp.first(where: {$0.bundleID == myApp.info.bundleIdentifier}) {
-            if myApp.info.bundleVersion.compare(app.version, options: .numeric) == .orderedAscending {
+            if Self.compareVersions(myApp.info.bundleVersion, app.version) == .orderedAscending {
                 return await checkUpdateAlert(app: app)
             }
         }
