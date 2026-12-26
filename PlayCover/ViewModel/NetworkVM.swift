@@ -67,25 +67,19 @@ class NetworkVM {
         }
 
         let semaphore = DispatchSemaphore(value: 0)
-        let validStatusCodes = [200, 301, 302, 303, 307, 308]
-
         var available = false
         var finalURL: URL?
 
-        var request = URLRequest(url: url)
-        request.httpMethod = "HEAD"
-
-        URLSession.shared.dataTask(with: request) { _, response, error in
-            defer { semaphore.signal() }
-            if let error = error {
-                if popup {
-                    Log.shared.error(error)
-                } else {
-                    Log.shared.log(error.localizedDescription, isError: true)
-                }
-            } else {
+        Task {
+            defer {
+                completion?(finalURL, available)
+                semaphore.signal()
+            }
+            do {
+                let (bytes, response) = try await URLSession.shared.bytes(from: url)
+                bytes.task.cancel()
                 if let httpResponse = response as? HTTPURLResponse {
-                    if validStatusCodes.contains(httpResponse.statusCode) {
+                    if (200...299).contains(httpResponse.statusCode) {
                         finalURL = httpResponse.url
                         available = true
                     } else if popup {
@@ -93,10 +87,14 @@ class NetworkVM {
                                          "\(HTTPURLResponse.localizedString(forStatusCode: httpResponse.statusCode))")
                     }
                 }
+            } catch {
+                if popup {
+                    Log.shared.error(error)
+                } else {
+                    Log.shared.log(error.localizedDescription, isError: true)
+                }
             }
-
-            completion?(finalURL, available)
-        }.resume()
+        }
 
         if completion == nil {
             semaphore.wait()
