@@ -78,11 +78,8 @@ class DownloadApp {
                     } else {
                         if url.isFileURL {
                             proceedInstall(url, deleteIPA: false)
-                        } else {
-                            let (finalURL, urlIsValid) = NetworkVM.urlAccessible(url: url, popup: true)
-                            if urlIsValid, let newWrappedURL = finalURL {
-                                proceedDownload(newWrappedURL)
-                            }
+                        } else if NetworkVM.isConnectedToNetwork() {
+                            proceedDownload(url)
                         }
                     }
                 }
