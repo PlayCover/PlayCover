@@ -170,6 +170,7 @@
 
 "settings.tab.graphics" = "Graphics";
 "settings.picker.iosDevice" = "iOS device:";
+"iPad Air (13-inch) | M3 | 8GB" = "iPad Air (13-inch) | M3 | 8GB";
 "settings.picker.adaptiveRes" = "Resolution:";
 "settings.picker.adaptiveRes.help" ="Changes the app's window resolution";
 "settings.picker.adaptiveRes.0" = "App Default";

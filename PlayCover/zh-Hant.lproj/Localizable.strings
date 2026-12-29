@@ -129,6 +129,7 @@
 
 /* (No Comment) */
 "settings.picker.iosDevice" = "選擇 iOS 裝置:";
+"iPad Air (13-inch) | M3 | 8GB" = "iPad Air (13 吋) | M3 | 8GB";
 
 /* %.f */
 "settings.slider.mouseSensitivity" = "滑鼠靈敏度: %.f";
