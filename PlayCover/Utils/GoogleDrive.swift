@@ -28,6 +28,10 @@ class RedirectHandler: NSObject, URLSessionTaskDelegate {
         } else {
             self.redirectCatch(from: url)
         }
+        // Redirects can enqueue a follow-up request even after the caller's wait times out.
+        dispatchGroup.notify(queue: .global()) { [session] in
+            session.finishTasksAndInvalidate()
+        }
         self.waitForAllTasksToComplete()
     }
     func getFinal() -> URL {
